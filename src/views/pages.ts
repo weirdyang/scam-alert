@@ -17,7 +17,7 @@ function orgMeta(o: OrgWithStatus): string {
 
 function searchForm(q: string): Raw {
   return html`<form class="search" action="/" method="get" role="search">
-    <input id="q" name="q" type="search" value="${q}" placeholder="e.g. DBS, CPF, SingPost" autocomplete="off" aria-label="Organisation name">
+    <input id="q" name="q" type="search" value="${q}" placeholder="e.g. DBS, CPF" autocomplete="off" aria-label="Organisation name">
     <button type="submit">Check</button>
   </form>`;
 }
@@ -102,6 +102,14 @@ function steps(list: StepRow[]): Raw {
   </ol>`;
 }
 
+function sourceHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return 'source';
+  }
+}
+
 function alertCard(a: AlertRow): Raw {
   const orgs = parseOrgs(a.orgs);
   const orgLine = orgs.length
@@ -116,7 +124,7 @@ function alertCard(a: AlertRow): Raw {
     <div class="summary">${a.summary}</div>
     <div class="meta" style="font-size:14px">
       ${a.pattern_slug ? html`<a href="/scam/${a.pattern_slug}">${a.pattern_name}</a> · ` : ''}
-      <a href="${a.source_url}" rel="noopener">${a.source_name} ↗</a>
+      Source: <a href="${a.source_url}" rel="noopener">${sourceHost(a.source_url)} ↗</a>
     </div>
   </article>`;
 }
@@ -156,9 +164,11 @@ export function orgPage(p: {
       ? html`<h2>Alerts</h2><div class="stack">${p.alerts.map(alertCard)}</div>`
       : ''}
 
-    <p style="margin-top:24px"><a class="btn btn-outline" href="https://wa.me/?text=${encodeURIComponent(
-      `Scammers are pretending to be ${o.name}. Check before you reply:`,
-    )}">Warn family on WhatsApp</a></p>`;
+    ${o.status === 'none'
+      ? ''
+      : html`<p style="margin-top:24px"><a class="btn btn-outline" href="https://wa.me/?text=${encodeURIComponent(
+          `Scammers have been pretending to be ${o.name}. Check before you reply: https://scam.wdym.fyi/o/${o.slug}`,
+        )}">Warn family on WhatsApp</a></p>`}`;
 }
 
 export function patternPage(p: {
