@@ -20,7 +20,7 @@ curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=41+23+*+*+*"   # run 
 - `src/index.ts`: router, edge cache (`CACHE_SECONDS`), cron dispatch
 - `src/db.ts`: all D1 queries; public queries filter `status = 'published'`
 - `src/views/`: `layout.ts` (CSS + shell), `pages.ts` (home/search, org, scam pattern, latest, about)
-- `src/admin.ts`: review queue at `/admin`; `src/access.ts` verifies the Cloudflare Access JWT on every admin request
+- `src/admin.ts`: review queue at `/admin`; `src/auth.ts` checks the `ADMIN_PASSWORD` secret (HTTP Basic auth)
 - `src/ingest/`: `parsers.ts` (per-source link + date extraction, HTMLRewriter), `robots.ts`, `suggest.ts` (keyword pre-fill), `index.ts` (twice-daily ingest with conditional requests and cached robots.txt; evening run also cleans up)
 - `migrations/0001_init.sql`, `seed/seed.sql` (13 alerts from the 13 Dec 2026 test scrape)
 
@@ -30,7 +30,7 @@ curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=41+23+*+*+*"   # run 
 - Fetch public HTML only. Never call ScamShield or other undocumented APIs. Respect robots.txt (`src/ingest/robots.ts`), keep `DELAY_MS` between requests, never bypass blocks or logins.
 - `alert.raw_text` is cleared after 30 days (`cleanup`).
 - Nothing goes public without a person publishing it in `/admin`.
-- Never trust `Cf-Access-Authenticated-User-Email` or similar headers on their own; anyone can send them. Admin identity comes only from a verified Access JWT (`src/access.ts`).
+- Never trust identity headers such as `Cf-Access-Authenticated-User-Email`; anyone can send them. `/admin` access comes only from the password check in `src/auth.ts`.
 - Wording: "being impersonated", never "has scams". The "none" state is grey "No recent alerts found", never green or "safe".
 - No government crest, .gov look-alike styling or official-sounding name. Keep the independence notice in the footer.
 
@@ -44,9 +44,9 @@ Computed, not stored (`src/status.ts`): latest published alert for the org withi
 2. **ScamShield pagination:** only the first listing page is polled. Follow "Next" links (bounded) or use a sitemap.
 3. **Pattern copy:** steps for patterns 4-6 in `seed/seed.sql` are general safety advice rather than facts from a specific advisory. Check them against new advisories as they come in.
 4. **Official contacts:** `org.official_contact` is NULL for all orgs. Curate from each org's own website; do not guess numbers.
-5. **Admin auth:** done in code. Needs the `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` Worker secrets (set by the deploy workflow); until then `/admin` refuses everyone.
+5. **Admin auth:** one password via the `ADMIN_PASSWORD` secret (dashboard > Worker > Settings > Variables & Secrets). Until it is set, `/admin` refuses everyone. Use a long random password; there is no rate limiting.
 6. **Source health alerts:** `cleanup` only logs `source_unhealthy`; wire up email.
 7. **Subrequest budget:** Workers Free allows 50 subrequests per invocation. Check whether D1 binding calls count toward it in practice and tune `MAX_NEW_PER_SOURCE`.
 8. **Search:** simple `LIKE` over names and `org_alias`. Move to D1 FTS5 if the org list grows past a few hundred.
-9. **Deploy:** GitHub Actions (`.github/workflows/deploy.yml`): every PR and push runs typecheck + tests; pushes to `main` also apply D1 migrations, `wrangler deploy`, push the Access secrets and smoke-test the live site. Repository secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`. D1 `scam-alert` already exists with schema + seed (id in `wrangler.jsonc`; `0001_init.sql` is recorded in `d1_migrations`). New schema changes go in a new numbered migration file, never by editing 0001.
+9. **Deploy:** Cloudflare Workers Builds (dashboard Git integration on `weirdyang/scam-alert`): every push to `main` runs `npx wrangler deploy`. Run `npm run typecheck && npm test` before pushing. D1 `scam-alert` already exists with schema + seed (id in `wrangler.jsonc`; `0001_init.sql` is recorded in `d1_migrations`). Schema changes go in a new numbered migration file; apply with `npx wrangler d1 migrations apply scam-alert --remote` before pushing the code that needs it.
 10. **Before public launch:** legal review of the Copyright Act s 244 position; email OGP (feedback@scamshield.gov.sg) about a data partnership.

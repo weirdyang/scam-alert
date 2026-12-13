@@ -74,44 +74,17 @@ describe('suggest', () => {
   });
 });
 
-describe('access jwt', async () => {
-  const { verifyAccessJwt, resetJwksCache } = await import('../src/access');
-  const team = 'https://team.cloudflareaccess.com';
-  const aud = 'aud-123';
-  const pair = (await crypto.subtle.generateKey(
-    { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
-    true,
-    ['sign', 'verify'],
-  )) as CryptoKeyPair;
-  const pub = { ...(await crypto.subtle.exportKey('jwk', pair.publicKey)), kid: 'k1' } as JsonWebKey & { kid: string };
-  const fetchJwks = async () => ({ keys: [pub] });
-  const b64 = (x: string | Uint8Array) =>
-    Buffer.from(typeof x === 'string' ? x : x).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  async function sign(payload: object, kid = 'k1', key = pair.privateKey) {
-    const h = b64(JSON.stringify({ alg: 'RS256', kid }));
-    const p = b64(JSON.stringify(payload));
-    const sig = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(`${h}.${p}`)));
-    return `${h}.${p}.${b64(sig)}`;
-  }
-  const now = Date.parse('2026-12-13T00:00:00Z');
-  const good = { aud: [aud], iss: team, exp: now / 1000 + 600, email: 'yung@example.com' };
-
-  it('accepts a valid token', async () => {
-    resetJwksCache();
-    expect(await verifyAccessJwt(await sign(good), team, aud, { fetchJwks, now })).toBe('yung@example.com');
+describe('admin password', async () => {
+  const { basicPassword, passwordMatches } = await import('../src/auth');
+  const req = (v?: string) => new Request('https://x/admin', { headers: v ? { Authorization: v } : {} });
+  it('reads the password from Basic auth', () => {
+    expect(basicPassword(req(`Basic ${btoa('any:s3cret:with:colons')}`))).toBe('s3cret:with:colons');
+    expect(basicPassword(req())).toBeNull();
+    expect(basicPassword(req('Bearer abc'))).toBeNull();
   });
-  it('rejects wrong audience, issuer, expiry and forged signatures', async () => {
-    resetJwksCache();
-    expect(await verifyAccessJwt(await sign({ ...good, aud: ['other'] }), team, aud, { fetchJwks, now })).toBeNull();
-    expect(await verifyAccessJwt(await sign({ ...good, iss: 'https://evil' }), team, aud, { fetchJwks, now })).toBeNull();
-    expect(await verifyAccessJwt(await sign({ ...good, exp: now / 1000 - 1 }), team, aud, { fetchJwks, now })).toBeNull();
-    const other = (await crypto.subtle.generateKey(
-      { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
-      true,
-      ['sign', 'verify'],
-    )) as CryptoKeyPair;
-    expect(await verifyAccessJwt(await sign(good, 'k1', other.privateKey), team, aud, { fetchJwks, now })).toBeNull();
-    expect(await verifyAccessJwt(null, team, aud, { fetchJwks, now })).toBeNull();
-    expect(await verifyAccessJwt(await sign(good), '', '', { fetchJwks, now })).toBeNull();
+  it('matches only the right password, and nothing when unset', async () => {
+    expect(await passwordMatches('s3cret', 's3cret')).toBe(true);
+    expect(await passwordMatches('s3cre', 's3cret')).toBe(false);
+    expect(await passwordMatches('', '')).toBe(false);
   });
 });

@@ -26,7 +26,6 @@
     "USER_AGENT": "ScamAlertBot/0.1 (+https://scam.wdym.fyi/about)",
     "ACTIVE_DAYS": "30",
     "RECENT_DAYS": "90"
-    // ACCESS_TEAM_DOMAIN and ACCESS_AUD are Worker secrets, set by the GitHub Actions deploy
-    // from repository secrets. Until they are set, /admin refuses everyone.
+    // ADMIN_PASSWORD is a secret: set it in the dashboard (Worker > Settings > Variables & Secrets).
   }
 }

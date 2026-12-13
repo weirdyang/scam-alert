@@ -4,10 +4,8 @@ export interface Env {
   USER_AGENT: string;
   ACTIVE_DAYS: string;
   RECENT_DAYS: string;
-  /** Cloudflare Access team domain, e.g. "https://yourteam.cloudflareaccess.com". */
-  ACCESS_TEAM_DOMAIN?: string;
-  /** AUD tag of the Access application that protects /admin. */
-  ACCESS_AUD?: string;
+  /** Secret. Password for /admin. Until it is set, /admin refuses everyone. */
+  ADMIN_PASSWORD?: string;
   /** Set to "1" in .dev.vars only. Skips the Access check on /admin locally. Never set in production. */
   ADMIN_DEV_BYPASS?: string;
 }

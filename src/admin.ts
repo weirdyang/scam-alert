@@ -1,7 +1,6 @@
-// Review queue. Protect /admin/* with a Cloudflare Access application (free up to 50 users),
-// and set ACCESS_TEAM_DOMAIN + ACCESS_AUD so every request's Access JWT is verified here too.
+// Review queue at /admin, protected by the ADMIN_PASSWORD secret (src/auth.ts).
 
-import { accessToken, verifyAccessJwt } from './access';
+import { basicPassword, passwordMatches } from './auth';
 import type { Env } from './env';
 import { html, type Raw } from './html';
 import { CHANNEL_LABEL, formatDate } from './status';
@@ -10,8 +9,9 @@ import { layout } from './views/layout';
 export async function adminUser(req: Request, env: Env): Promise<string | null> {
   // Local dev only: .dev.vars is never deployed, and on Cloudflare CF-Connecting-IP is the real client IP.
   const ip = req.headers.get('CF-Connecting-IP') ?? '';
-  if (env.ADMIN_DEV_BYPASS === '1' && (ip === '127.0.0.1' || ip === '::1')) return 'dev@localhost';
-  return verifyAccessJwt(accessToken(req), env.ACCESS_TEAM_DOMAIN ?? '', env.ACCESS_AUD ?? '');
+  if (env.ADMIN_DEV_BYPASS === '1' && (ip === '127.0.0.1' || ip === '::1')) return 'dev';
+  const given = basicPassword(req);
+  return given !== null && (await passwordMatches(given, env.ADMIN_PASSWORD ?? '')) ? 'admin' : null;
 }
 
 const page = (env: Env, title: string, body: Raw) =>
@@ -29,7 +29,7 @@ export async function adminRoute(req: Request, env: Env, url: URL, user: string)
     return page(
       env,
       'Review queue',
-      html`<h1>Review queue</h1><p class="note">Signed in as ${user}</p>
+      html`<h1>Review queue</h1>
       <div class="stack" style="margin-top:16px">
         ${results.length
           ? results.map(

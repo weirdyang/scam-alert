@@ -1,4 +1,5 @@
 import { adminRoute, adminUser } from './admin';
+import { challenge } from './auth';
 import {
   activeOrgs, alertsForOrg, lastUpdated, latestAlerts, orgBySlug, orgsForPattern,
   patternBySlug, patternsWithOrgs, searchOrgs,
@@ -93,7 +94,7 @@ export default {
 
     if (url.pathname.startsWith('/admin')) {
       const user = await adminUser(req, env);
-      if (!user) return new Response('Forbidden', { status: 403 });
+      if (!user) return challenge();
       return adminRoute(req, env, url, user);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
