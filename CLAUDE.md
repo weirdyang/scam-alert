@@ -44,9 +44,9 @@ Computed, not stored (`src/status.ts`): latest published alert for the org withi
 2. **ScamShield pagination:** only the first listing page is polled. Follow "Next" links (bounded) or use a sitemap.
 3. **Pattern copy:** steps for patterns 4-6 in `seed/seed.sql` are general safety advice rather than facts from a specific advisory. Check them against new advisories as they come in.
 4. **Official contacts:** `org.official_contact` is NULL for all orgs. Curate from each org's own website; do not guess numbers.
-5. **Admin auth:** done in code. Needs `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` set in `wrangler.jsonc` once the Access application exists; until then `/admin` refuses everyone.
+5. **Admin auth:** done in code. Needs the `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` Worker secrets (set by the deploy workflow); until then `/admin` refuses everyone.
 6. **Source health alerts:** `cleanup` only logs `source_unhealthy`; wire up email.
 7. **Subrequest budget:** Workers Free allows 50 subrequests per invocation. Check whether D1 binding calls count toward it in practice and tune `MAX_NEW_PER_SOURCE`.
 8. **Search:** simple `LIKE` over names and `org_alias`. Move to D1 FTS5 if the org list grows past a few hundred.
-9. **Deploy:** D1 `scam-alert` already exists with schema + seed (id in `wrangler.jsonc`). `npx wrangler login && npm run deploy`, or connect the repo in Workers Builds. Custom domain `scam.wdym.fyi` needs the `wdym.fyi` zone in the same account. Then create a Cloudflare Access self-hosted application for `scam.wdym.fyi/admin*` and copy its team domain and AUD into `wrangler.jsonc`.
+9. **Deploy:** GitHub Actions (`.github/workflows/deploy.yml`): every PR and push runs typecheck + tests; pushes to `main` also apply D1 migrations, `wrangler deploy`, push the Access secrets and smoke-test the live site. Repository secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`. D1 `scam-alert` already exists with schema + seed (id in `wrangler.jsonc`; `0001_init.sql` is recorded in `d1_migrations`). New schema changes go in a new numbered migration file, never by editing 0001.
 10. **Before public launch:** legal review of the Copyright Act s 244 position; email OGP (feedback@scamshield.gov.sg) about a data partnership.
