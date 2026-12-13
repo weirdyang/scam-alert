@@ -36,7 +36,7 @@ curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=41+23+*+*+*"   # run 
 
 ## Contact
 
-Public contact and the scraper's User-Agent contact: aperture@wdym.fyi. The `/report` page posts to Formspree (`FORMSPREE_FORM_ID` in `wrangler.jsonc`), which emails reports on; nothing is stored on the site.
+The scraper's User-Agent contact is aperture@wdym.fyi; the email is not shown on the site. The `/report` page posts to Formspree (`FORMSPREE_FORM_ID` in `wrangler.jsonc`), which emails reports on; nothing is stored on the site.
 
 ## Status logic
 

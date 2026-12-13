@@ -224,18 +224,18 @@ export function aboutPage(siteName: string): Raw {
     <p>Every entry is checked by a person before it appears, and links to the original advisory. Summaries are written in our own words.</p>
     <p>We are independent and not affiliated with any government agency or organisation listed. We never ask for your personal details, passwords or payments.</p>
     <h2>Report an error</h2>
-    <p>If something here is wrong, <a href="/report">tell us with the report form</a> or email <a href="mailto:aperture@wdym.fyi">aperture@wdym.fyi</a>. Reports are checked and errors fixed as soon as possible.</p>`;
+    <p>If something here is wrong, <a href="/report">tell us with the report form</a>. Reports are checked and errors fixed as soon as possible.</p>`;
 }
 
 export function reportPage(p: { page: string; formId: string }): Raw {
   // Submissions go to Formspree, which emails them on; nothing is stored on this site.
   return html`
     <h1>Report an error</h1>
-    <p class="lede">Tell us what's wrong and we'll check it. Please don't include passwords, card numbers or other private details. You can also email <a href="mailto:aperture@wdym.fyi">aperture@wdym.fyi</a>.</p>
+    <p class="lede">Tell us what's wrong and we'll check it. Please don't include passwords, card numbers or other private details.</p>
     <form method="post" action="https://formspree.io/f/${p.formId}" class="stack" style="margin-top:12px">
       <input type="hidden" name="_subject" value="Scam alert: error report">
       <input type="hidden" name="page" value="${p.page ? `https://scam.wdym.fyi${p.page}` : ''}">
-      ${p.page ? html`<p class="note">About: ${p.page}</p>` : ''}
+      ${p.page && p.page !== '/' ? html`<p class="note">Page: scam.wdym.fyi${p.page}</p>` : ''}
       <label for="message">What's wrong?</label>
       <textarea id="message" name="message" rows="5" maxlength="2000" required style="width:100%;font:inherit;padding:12px;border:2px solid var(--ink);border-radius:12px"></textarea>
       <label for="email">Your email (optional, only if you'd like a reply)</label>
