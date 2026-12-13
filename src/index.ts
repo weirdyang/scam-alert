@@ -9,7 +9,7 @@ import type { Raw } from './html';
 import { cleanup, ingest } from './ingest';
 import { CHANNEL_FILTERS, sgtDate, statusFor } from './status';
 import { layout } from './views/layout';
-import { aboutPage, homePage, latestPage, notFoundPage, orgPage, patternPage, reportPage, reportThanksPage } from './views/pages';
+import { aboutPage, homePage, latestPage, notFoundPage, orgPage, patternPage, reportPage } from './views/pages';
 
 const CACHE_SECONDS = 300;
 const EVENING_CRON = '41 10 * * *'; // 18:41 SGT; keep in sync with wrangler.jsonc
@@ -25,7 +25,7 @@ function respond(env: Env, title: string, body: Raw, status = 200, opts: { path?
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': status === 200 && !opts.noStore ? `public, max-age=${CACHE_SECONDS}` : 'no-store',
       'Content-Security-Policy':
-        "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; form-action 'self' https://formspree.io; base-uri 'none'; frame-ancestors 'none'",
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'X-Content-Type-Options': 'nosniff',
     },
@@ -89,7 +89,7 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
 
   if (path === '/report') {
     const page = cleanPage(url.searchParams.get('page'));
-    return r(`Report an error · ${env.SITE_NAME}`, reportPage({ page }), 200, { noStore: true });
+    return r(`Report an error · ${env.SITE_NAME}`, reportPage({ page, formId: env.FORMSPREE_FORM_ID }), 200, { noStore: true });
   }
 
   return r('Not found', notFoundPage(), 404);
@@ -98,24 +98,6 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
 /** Only keep a site-relative path for the "page" field, never an arbitrary URL. */
 function cleanPage(v: string | null): string {
   return v && /^\/[A-Za-z0-9/_\-?=&.%]{0,200}$/.test(v) ? v : '';
-}
-
-async function submitReport(req: Request, env: Env, url: URL): Promise<Response> {
-  const origin = req.headers.get('Origin');
-  if (origin && origin !== url.origin) return new Response('Bad origin', { status: 403 });
-  const form = await req.formData();
-  const page = cleanPage(String(form.get('page') ?? ''));
-  const message = String(form.get('message') ?? '').trim().slice(0, 2000);
-  const contact = String(form.get('contact') ?? '').trim().slice(0, 200);
-  const page_ = (body: Raw, status = 200) =>
-    respond(env, `Report an error · ${env.SITE_NAME}`, body, status, { path: '/report', noStore: true });
-  // Honeypot: bots fill every field; people never see this one. Pretend it worked.
-  if (String(form.get('website') ?? '') !== '') return page_(reportThanksPage());
-  if (message.length < 5) return page_(reportPage({ page, error: 'Please describe what is wrong.' }), 400);
-  await env.DB.prepare(`INSERT INTO report (page, message, contact) VALUES (?1, ?2, ?3)`)
-    .bind(page || null, message, contact || null)
-    .run();
-  return page_(reportThanksPage());
 }
 
 export default {
@@ -127,7 +109,6 @@ export default {
       if (!user) return challenge();
       return adminRoute(req, env, url, user);
     }
-    if (req.method === 'POST' && url.pathname === '/report') return submitReport(req, env, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
 
     // Edge cache for public pages: most requests cost almost no CPU.

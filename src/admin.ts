@@ -26,22 +26,11 @@ export async function adminRoute(req: Request, env: Env, url: URL, user: string)
        FROM alert a JOIN source s ON s.id = a.source_id WHERE a.status = 'draft' ORDER BY a.published_at DESC`,
     ).all<{ id: number; published_at: string; source_title: string | null; source_url: string; source_name: string }>();
     const sources = await env.DB.prepare(`SELECT slug, last_polled_at, last_ok_at, last_error, robots_ok FROM source`).all();
-    const reports = await env.DB.prepare(
-      `SELECT id, page, message, contact, created_at FROM report WHERE resolved = 0 ORDER BY created_at DESC LIMIT 50`,
-    ).all<{ id: number; page: string | null; message: string; contact: string | null; created_at: string }>();
     return page(
       env,
       'Review queue',
       html`<h1>Review queue</h1>
-      ${reports.results.length
-        ? html`<h2>Error reports (${reports.results.length})</h2><div class="stack">${reports.results.map(
-            (r) => html`<div class="card">
-              <div class="meta" style="margin:0">${r.created_at} UTC${r.page ? html` · <a href="${r.page}">${r.page}</a>` : ''}${r.contact ? html` · ${r.contact}` : ''}</div>
-              <div class="summary" style="white-space:pre-wrap">${r.message}</div>
-              <form method="post" action="/admin/report/${r.id}" style="margin-top:8px"><button class="btn btn-outline" style="height:40px;padding:0 14px">Mark resolved</button></form>
-            </div>`,
-          )}</div><h2>Drafts</h2>`
-        : ''}
+
       <div class="stack" style="margin-top:16px">
         ${results.length
           ? results.map(
@@ -54,14 +43,6 @@ export async function adminRoute(req: Request, env: Env, url: URL, user: string)
       <h2>Sources</h2>
       <pre style="font-size:13px;white-space:pre-wrap">${JSON.stringify(sources.results, null, 2)}</pre>`,
     );
-  }
-
-  const rm = url.pathname.match(/^\/admin\/report\/(\d+)$/);
-  if (rm && req.method === 'POST') {
-    const origin = req.headers.get('Origin');
-    if (origin && origin !== url.origin) return new Response('Bad origin', { status: 403 });
-    await env.DB.prepare(`UPDATE report SET resolved = 1 WHERE id = ?1`).bind(Number(rm[1])).run();
-    return Response.redirect(`${url.origin}/admin`, 303);
   }
 
   const m = url.pathname.match(/^\/admin\/alert\/(\d+)$/);

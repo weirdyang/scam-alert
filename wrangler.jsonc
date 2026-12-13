@@ -25,7 +25,10 @@
     "SITE_NAME": "Impostor Watch",
     "USER_AGENT": "ScamAlertBot/0.1 (+https://scam.wdym.fyi/about; aperture@wdym.fyi)",
     "ACTIVE_DAYS": "30",
-    "RECENT_DAYS": "90"
+    "RECENT_DAYS": "90",
+    // Formspree form for the "Report an error" page. Currently the Aperture landing page's form;
+    // create a separate form in Formspree and put its id here to keep the two apart.
+    "FORMSPREE_FORM_ID": "xgaanzjz"
     // ADMIN_PASSWORD is a secret: set it in the dashboard (Worker > Settings > Variables & Secrets).
   }
 }

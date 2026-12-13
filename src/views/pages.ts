@@ -217,25 +217,22 @@ export function aboutPage(siteName: string): Raw {
     <p>If something here is wrong, <a href="/report">tell us with the report form</a> or email <a href="mailto:aperture@wdym.fyi">aperture@wdym.fyi</a>. Reports are checked and errors fixed as soon as possible.</p>`;
 }
 
-export function reportPage(p: { page: string; error?: string }): Raw {
+export function reportPage(p: { page: string; formId: string }): Raw {
+  // Submissions go to Formspree, which emails them on; nothing is stored on this site.
   return html`
     <h1>Report an error</h1>
     <p class="lede">Tell us what's wrong and we'll check it. Please don't include passwords, card numbers or other private details. You can also email <a href="mailto:aperture@wdym.fyi">aperture@wdym.fyi</a>.</p>
-    ${p.error ? html`<p role="alert" style="color:var(--red-ink);font-weight:600">${p.error}</p>` : ''}
-    <form method="post" action="/report" class="stack" style="margin-top:12px">
-      <input type="hidden" name="page" value="${p.page}">
+    <form method="post" action="https://formspree.io/f/${p.formId}" class="stack" style="margin-top:12px">
+      <input type="hidden" name="_subject" value="Scam alert: error report">
+      <input type="hidden" name="page" value="${p.page ? `https://scam.wdym.fyi${p.page}` : ''}">
       ${p.page ? html`<p class="note">About: ${p.page}</p>` : ''}
       <label for="message">What's wrong?</label>
       <textarea id="message" name="message" rows="5" maxlength="2000" required style="width:100%;font:inherit;padding:12px;border:2px solid var(--ink);border-radius:12px"></textarea>
-      <label for="contact">Your email (optional, only if you'd like a reply)</label>
-      <input id="contact" name="contact" type="email" maxlength="200" autocomplete="email" style="height:48px;padding:0 12px;font:inherit;border:2px solid var(--ink);border-radius:12px">
-      <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label for="email">Your email (optional, only if you'd like a reply)</label>
+      <input id="email" name="email" type="email" maxlength="200" autocomplete="email" style="height:48px;padding:0 12px;font:inherit;border:2px solid var(--ink);border-radius:12px">
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
       <button type="submit" class="btn btn-dark" style="border:0;margin-top:8px;font:inherit;font-weight:700">Send report</button>
     </form>`;
-}
-
-export function reportThanksPage(): Raw {
-  return html`<h1>Thanks</h1><p>Your report has been sent. We'll look into it.</p><p><a href="/">Back to search</a></p>`;
 }
 
 export function notFoundPage(): Raw {

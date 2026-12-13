@@ -22,7 +22,7 @@ curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=41+23+*+*+*"   # run 
 - `src/views/`: `layout.ts` (CSS + shell), `pages.ts` (home/search, org, scam pattern, latest, about)
 - `src/admin.ts`: review queue at `/admin`; `src/auth.ts` checks the `ADMIN_PASSWORD` secret (HTTP Basic auth)
 - `src/ingest/`: `parsers.ts` (per-source link + date extraction, HTMLRewriter), `robots.ts`, `suggest.ts` (keyword pre-fill), `index.ts` (twice-daily ingest with conditional requests and cached robots.txt; evening run also cleans up)
-- `migrations/0001_init.sql`, `0002_reports.sql` (public error reports, listed in `/admin`), `seed/seed.sql` (13 alerts from the 13 Dec 2026 test scrape)
+- `migrations/` (0002 added an on-site report table, 0003 drops it again), `seed/seed.sql` (13 alerts from the 13 Dec 2026 test scrape)
 
 ## Rules that must not be broken (legal and trust)
 
@@ -36,7 +36,7 @@ curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=41+23+*+*+*"   # run 
 
 ## Contact
 
-Public contact and the scraper's User-Agent contact: aperture@wdym.fyi. Error reports also come in through the `/report` form.
+Public contact and the scraper's User-Agent contact: aperture@wdym.fyi. The `/report` page posts to Formspree (`FORMSPREE_FORM_ID` in `wrangler.jsonc`), which emails reports on; nothing is stored on the site.
 
 ## Status logic
 

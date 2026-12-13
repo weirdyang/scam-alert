@@ -4,6 +4,8 @@ export interface Env {
   USER_AGENT: string;
   ACTIVE_DAYS: string;
   RECENT_DAYS: string;
+  /** Formspree form id for the public "Report an error" form. */
+  FORMSPREE_FORM_ID: string;
   /** Secret. Password for /admin. Until it is set, /admin refuses everyone. */
   ADMIN_PASSWORD?: string;
   /** Set to "1" in .dev.vars only. Skips the Access check on /admin locally. Never set in production. */
