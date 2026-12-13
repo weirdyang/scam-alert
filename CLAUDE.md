@@ -1,0 +1,52 @@
+# Impostor Watch
+
+Mobile-first public site for Singapore: type an organisation's name and see whether scammers are currently pretending to be it, and how that scam plays out step by step. Cloudflare Workers (free plan) + D1. Server-rendered HTML, no client JS. Live at https://scam.wdym.fyi (repo: weirdyang/scam-alert).
+
+- Build plan: https://claude.ai/artifact/7aHygjRsVKcjgaGbpSGES7
+- UI mockup: https://claude.ai/artifact/F95nwRs2fNfA5ttTD5V443
+
+## Commands
+
+```
+npm install
+npm run db:reset:local   # migrate + seed local D1
+npm run dev              # http://localhost:8787 (put ADMIN_DEV_BYPASS=1 in .dev.vars for /admin)
+npm run typecheck && npm test
+curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=41+23+*+*+*"   # run ingestion once (fetches real sites)
+```
+
+## Layout
+
+- `src/index.ts`: router, edge cache (`CACHE_SECONDS`), cron dispatch
+- `src/db.ts`: all D1 queries; public queries filter `status = 'published'`
+- `src/views/`: `layout.ts` (CSS + shell), `pages.ts` (home/search, org, scam pattern, latest, about)
+- `src/admin.ts`: review queue at `/admin`; `src/access.ts` verifies the Cloudflare Access JWT on every admin request
+- `src/ingest/`: `parsers.ts` (per-source link + date extraction, HTMLRewriter), `robots.ts`, `suggest.ts` (keyword pre-fill), `index.ts` (twice-daily ingest with conditional requests and cached robots.txt; evening run also cleans up)
+- `migrations/0001_init.sql`, `seed/seed.sql` (13 alerts from the 13 Dec 2026 test scrape)
+
+## Rules that must not be broken (legal and trust)
+
+- Publish only facts we extracted plus summaries written fresh. Never render source text, titles, logos or images publicly. `alert.source_title` and `alert.raw_text` are reviewer-only.
+- Fetch public HTML only. Never call ScamShield or other undocumented APIs. Respect robots.txt (`src/ingest/robots.ts`), keep `DELAY_MS` between requests, never bypass blocks or logins.
+- `alert.raw_text` is cleared after 30 days (`cleanup`).
+- Nothing goes public without a person publishing it in `/admin`.
+- Never trust `Cf-Access-Authenticated-User-Email` or similar headers on their own; anyone can send them. Admin identity comes only from a verified Access JWT (`src/access.ts`).
+- Wording: "being impersonated", never "has scams". The "none" state is grey "No recent alerts found", never green or "safe".
+- No government crest, .gov look-alike styling or official-sounding name. Keep the independence notice in the footer.
+
+## Status logic
+
+Computed, not stored (`src/status.ts`): latest published alert for the org within `ACTIVE_DAYS` (30) = active/red, within `RECENT_DAYS` (90) = recent/amber, else none/grey. Dates are SGT calendar dates.
+
+## Known gaps / next steps
+
+1. **SPF list page:** `/media-hub/news` returned only 1 advisory link in the test run; the listing is probably rendered client-side or paginated. Find SPF's sitemap or RSS and switch the `spf` source's `list_url`/parser. The 6 Dec 2026 MAS release was picked up, so article fetching works.
+2. **ScamShield pagination:** only the first listing page is polled. Follow "Next" links (bounded) or use a sitemap.
+3. **Pattern copy:** steps for patterns 4-6 in `seed/seed.sql` are general safety advice rather than facts from a specific advisory. Check them against new advisories as they come in.
+4. **Official contacts:** `org.official_contact` is NULL for all orgs. Curate from each org's own website; do not guess numbers.
+5. **Admin auth:** done in code. Needs `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` set in `wrangler.jsonc` once the Access application exists; until then `/admin` refuses everyone.
+6. **Source health alerts:** `cleanup` only logs `source_unhealthy`; wire up email.
+7. **Subrequest budget:** Workers Free allows 50 subrequests per invocation. Check whether D1 binding calls count toward it in practice and tune `MAX_NEW_PER_SOURCE`.
+8. **Search:** simple `LIKE` over names and `org_alias`. Move to D1 FTS5 if the org list grows past a few hundred.
+9. **Deploy:** D1 `scam-alert` already exists with schema + seed (id in `wrangler.jsonc`). `npx wrangler login && npm run deploy`, or connect the repo in Workers Builds. Custom domain `scam.wdym.fyi` needs the `wdym.fyi` zone in the same account. Then create a Cloudflare Access self-hosted application for `scam.wdym.fyi/admin*` and copy its team domain and AUD into `wrangler.jsonc`.
+10. **Before public launch:** legal review of the Copyright Act s 244 position; email OGP (feedback@scamshield.gov.sg) about a data partnership.

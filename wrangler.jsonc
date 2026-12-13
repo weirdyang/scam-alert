@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "scam-alert",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // Served only on the custom domain. Requires wdym.fyi to be a zone in this Cloudflare account.
+  "routes": [{ "pattern": "scam.wdym.fyi", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "scam-alert",
+      "database_id": "d746e58c-acd1-4e54-8090-6b71dced5697",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": {
+    // 07:41 and 18:41 SGT (UTC+8), shortly before review. The evening run also does cleanup (EVENING_CRON in src/index.ts).
+    // Workers Free allows 5 cron triggers per account in total.
+    "crons": ["41 23 * * *", "41 10 * * *"]
+  },
+  "vars": {
+    "SITE_NAME": "Impostor Watch",
+    "USER_AGENT": "ScamAlertBot/0.1 (+https://scam.wdym.fyi/about)",
+    "ACTIVE_DAYS": "30",
+    "RECENT_DAYS": "90",
+    // Fill these in after creating the Cloudflare Access application for scam.wdym.fyi/admin*.
+    // Until they are set, /admin refuses everyone.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": ""
+  }
+}
