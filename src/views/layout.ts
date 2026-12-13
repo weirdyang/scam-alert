@@ -68,7 +68,7 @@ li.ask .b{color:var(--red-deep)}
 footer.site{font-size:13px;color:var(--muted);margin-top:28px}
 `;
 
-export function layout(opts: { title: string; siteName: string; body: Raw; description?: string }): Raw {
+export function layout(opts: { title: string; siteName: string; body: Raw; description?: string; path?: string }): Raw {
   return html`<!doctype html>
 <html lang="en">
 <head>
@@ -89,7 +89,7 @@ export function layout(opts: { title: string; siteName: string; body: Raw; descr
 <main>${opts.body}</main>
 <footer class="site">
   ${helpBox()}
-  <p>${opts.siteName} is an independent site. It is not run by or affiliated with the Singapore Government, SPF, ScamShield or any organisation listed. Summaries are our own, with links to the original advisories. <a href="/about">About and corrections</a>.</p>
+  <p>${opts.siteName} is an independent site. It is not run by or affiliated with the Singapore Government, SPF, ScamShield or any organisation listed. Summaries are our own, with links to the original advisories. <a href="/report${opts.path && opts.path !== '/report' ? `?page=${encodeURIComponent(opts.path)}` : ''}">Report an error on this page</a> · <a href="/about">About</a></p>
 </footer>
 </div>
 </body>

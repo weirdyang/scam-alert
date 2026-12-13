@@ -214,7 +214,28 @@ export function aboutPage(siteName: string): Raw {
     <p>Every entry is checked by a person before it appears, and links to the original advisory. Summaries are written in our own words.</p>
     <p>We are independent and not affiliated with any government agency or organisation listed. We never ask for your personal details, passwords or payments.</p>
     <h2>Report an error</h2>
-    <p>If something here is wrong, email <a href="mailto:corrections@example.com">corrections@example.com</a>. We aim to fix errors within 24 hours.</p>`;
+    <p>If something here is wrong, <a href="/report">tell us with the report form</a> or email <a href="mailto:aperture@wdym.fyi">aperture@wdym.fyi</a>. Reports are checked and errors fixed as soon as possible.</p>`;
+}
+
+export function reportPage(p: { page: string; error?: string }): Raw {
+  return html`
+    <h1>Report an error</h1>
+    <p class="lede">Tell us what's wrong and we'll check it. Please don't include passwords, card numbers or other private details. You can also email <a href="mailto:aperture@wdym.fyi">aperture@wdym.fyi</a>.</p>
+    ${p.error ? html`<p role="alert" style="color:var(--red-ink);font-weight:600">${p.error}</p>` : ''}
+    <form method="post" action="/report" class="stack" style="margin-top:12px">
+      <input type="hidden" name="page" value="${p.page}">
+      ${p.page ? html`<p class="note">About: ${p.page}</p>` : ''}
+      <label for="message">What's wrong?</label>
+      <textarea id="message" name="message" rows="5" maxlength="2000" required style="width:100%;font:inherit;padding:12px;border:2px solid var(--ink);border-radius:12px"></textarea>
+      <label for="contact">Your email (optional, only if you'd like a reply)</label>
+      <input id="contact" name="contact" type="email" maxlength="200" autocomplete="email" style="height:48px;padding:0 12px;font:inherit;border:2px solid var(--ink);border-radius:12px">
+      <div aria-hidden="true" style="position:absolute;left:-9999px"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <button type="submit" class="btn btn-dark" style="border:0;margin-top:8px;font:inherit;font-weight:700">Send report</button>
+    </form>`;
+}
+
+export function reportThanksPage(): Raw {
+  return html`<h1>Thanks</h1><p>Your report has been sent. We'll look into it.</p><p><a href="/">Back to search</a></p>`;
 }
 
 export function notFoundPage(): Raw {

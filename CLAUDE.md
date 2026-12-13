@@ -22,7 +22,7 @@ curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=41+23+*+*+*"   # run 
 - `src/views/`: `layout.ts` (CSS + shell), `pages.ts` (home/search, org, scam pattern, latest, about)
 - `src/admin.ts`: review queue at `/admin`; `src/auth.ts` checks the `ADMIN_PASSWORD` secret (HTTP Basic auth)
 - `src/ingest/`: `parsers.ts` (per-source link + date extraction, HTMLRewriter), `robots.ts`, `suggest.ts` (keyword pre-fill), `index.ts` (twice-daily ingest with conditional requests and cached robots.txt; evening run also cleans up)
-- `migrations/0001_init.sql`, `seed/seed.sql` (13 alerts from the 13 Dec 2026 test scrape)
+- `migrations/0001_init.sql`, `0002_reports.sql` (public error reports, listed in `/admin`), `seed/seed.sql` (13 alerts from the 13 Dec 2026 test scrape)
 
 ## Rules that must not be broken (legal and trust)
 
@@ -33,6 +33,10 @@ curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=41+23+*+*+*"   # run 
 - Never trust identity headers such as `Cf-Access-Authenticated-User-Email`; anyone can send them. `/admin` access comes only from the password check in `src/auth.ts`.
 - Wording: "being impersonated", never "has scams". The "none" state is grey "No recent alerts found", never green or "safe".
 - No government crest, .gov look-alike styling or official-sounding name. Keep the independence notice in the footer.
+
+## Contact
+
+Public contact and the scraper's User-Agent contact: aperture@wdym.fyi. Error reports also come in through the `/report` form.
 
 ## Status logic
 

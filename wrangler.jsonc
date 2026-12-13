@@ -23,7 +23,7 @@
   },
   "vars": {
     "SITE_NAME": "Impostor Watch",
-    "USER_AGENT": "ScamAlertBot/0.1 (+https://scam.wdym.fyi/about)",
+    "USER_AGENT": "ScamAlertBot/0.1 (+https://scam.wdym.fyi/about; aperture@wdym.fyi)",
     "ACTIVE_DAYS": "30",
     "RECENT_DAYS": "90"
     // ADMIN_PASSWORD is a secret: set it in the dashboard (Worker > Settings > Variables & Secrets).
