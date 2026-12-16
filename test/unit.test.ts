@@ -58,6 +58,9 @@ describe('parsers', () => {
     expect(parsers.spf!.dateFromUrl(u)).toBe('2026-11-03');
     expect(parsers.spf!.relevant('Police Advisory On Phishing Scams')).toBe(true);
     expect(parsers.spf!.relevant('Road Closure For Marathon')).toBe(false);
+    const typo = new URL('https://www.police.gov.sg/media-hub/news/2026/12/2026113_11_persons_to_be_charged_for_involvement_in_scam');
+    expect(parsers.spf!.matches(typo)).toBe(true);
+    expect(parsers.spf!.dateFromUrl(typo)).toBeNull();
   });
 });
 

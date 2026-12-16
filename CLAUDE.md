@@ -44,7 +44,7 @@ Computed, not stored (`src/status.ts`): latest published alert for the org withi
 
 ## Known gaps / next steps
 
-1. **SPF list page:** `/media-hub/news` returned only 1 advisory link in the test run; the listing is probably rendered client-side or paginated. Find SPF's sitemap or RSS and switch the `spf` source's `list_url`/parser. The 6 Dec 2026 MAS release was picked up, so article fetching works.
+1. **SPF list page:** `/media-hub/news` server-renders its 10 latest releases (about 2-3 days); twice-daily polling keeps up. Only scam-related titles are kept. Older releases are only reachable via `https://www.police.gov.sg/sitemap/sitemap.xml` (their `/api/` is disallowed by robots.txt). Slugs with a mistyped date are accepted; the reviewer sets the date.
 2. **ScamShield pagination:** only the first listing page is polled. Follow "Next" links (bounded) or use a sitemap.
 3. **Pattern copy:** steps for patterns 4-6 in `seed/seed.sql` are general safety advice rather than facts from a specific advisory. Check them against new advisories as they come in.
 4. **Official contacts:** `org.official_contact` is NULL for all orgs. Curate from each org's own website; do not guess numbers.

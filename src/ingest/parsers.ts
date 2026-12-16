@@ -35,10 +35,12 @@ export const parsers: Record<string, Parser> = {
   },
   // e.g. /media-hub/news/2026/11/20261103_police_advisory_on_...
   spf: {
-    matches: (u) => /\/media-hub\/news\/\d{4}\/\d{2}\/\d{8}[_-]/i.test(u.pathname),
+    // The slug normally starts with YYYYMMDD, but SPF sometimes mistypes it (e.g. "2026113_..."),
+    // so accept 7 digits too and only trust a full 8-digit date that sits in the right year/month folder.
+    matches: (u) => /\/media-hub\/news\/\d{4}\/\d{2}\/\d{7,8}[_-]/i.test(u.pathname),
     dateFromUrl: (u) => {
-      const m = u.pathname.match(/\/(\d{4})(\d{2})(\d{2})[_-]/);
-      return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+      const m = u.pathname.match(/\/news\/(\d{4})\/(\d{2})\/(\d{4})(\d{2})(\d{2})[_-]/i);
+      return m && m[1] === m[3] && m[2] === m[4] ? `${m[3]}-${m[4]}-${m[5]}` : null; // null: reviewer sets the date
     },
     // SPF publishes all news; keep scam advisories and impersonation-scam arrest releases.
     relevant: (t) => /scam|impersonat|phishing/i.test(t),
