@@ -72,8 +72,8 @@ export type Freshness = { updated: string | null; checked: string | null };
 
 function freshLine(f?: Freshness): Raw | '' {
   if (!f?.updated) return '';
-  return html`<p class="note" style="margin:0">Last updated ${formatDate(sgtDateOf(f.updated))}${
-    f.checked ? html` · Sources checked ${formatDate(sgtDateOf(f.checked))}` : ''
+  return html`<p class="note" style="margin:0">Updated ${formatDate(sgtDateOf(f.updated))}${
+    f.checked ? html` · Sources checked ${formatDate(sgtDateOf(f.checked), false)}` : ''
   }</p>`;
 }
 
