@@ -166,6 +166,20 @@ export async function lastAlertForPattern(db: D1Database, patternId: number): Pr
   return row?.d ?? null;
 }
 
+/**
+ * updated: when an alert was last published by the reviewer.
+ * checked: the oldest successful check across enabled sources, so one broken source shows up as stale.
+ */
+export async function freshness(db: D1Database): Promise<{ updated: string | null; checked: string | null }> {
+  const row = await db
+    .prepare(
+      `SELECT (SELECT MAX(reviewed_at) FROM alert WHERE status = 'published') AS updated,
+              (SELECT MIN(last_ok_at) FROM source WHERE enabled = 1) AS checked`,
+    )
+    .first<{ updated: string | null; checked: string | null }>();
+  return { updated: row?.updated ?? null, checked: row?.checked ?? null };
+}
+
 export async function lastUpdated(db: D1Database): Promise<string | null> {
   const row = await db
     .prepare(`SELECT MAX(published_at) AS d FROM alert WHERE status = 'published'`)

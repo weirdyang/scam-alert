@@ -16,6 +16,11 @@ export function daysSince(isoDate: string, now: Date): number {
   return Math.floor((sgtToday - then) / DAY);
 }
 
+/** SGT calendar date of a stored UTC timestamp: SQLite "YYYY-MM-DD HH:MM:SS" or ISO 8601. */
+export function sgtDateOf(utc: string): string {
+  return sgtDate(new Date(utc.includes('T') ? utc : `${utc.replace(' ', 'T')}Z`));
+}
+
 export function sgtDate(now: Date): string {
   return new Date(now.getTime() + 8 * 3_600_000).toISOString().slice(0, 10);
 }

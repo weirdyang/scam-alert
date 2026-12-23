@@ -1,14 +1,14 @@
 import { adminRoute, adminUser } from './admin';
 import { challenge } from './auth';
 import {
-  activeOrgs, alertsForOrg, lastAlertForPattern, lastUpdated, latestAlerts, orgBySlug, orgsForPattern,
+  activeOrgs, alertsForOrg, freshness, lastAlertForPattern, lastUpdated, latestAlerts, orgBySlug, orgsForPattern,
   patternBySlug, patternsWithOrgs, searchOrgs,
 } from './db';
 import { windows, type Env } from './env';
 import type { Raw } from './html';
 import { cleanup, ingest } from './ingest';
 import { CHANNEL_FILTERS, sgtDate, statusFor } from './status';
-import { layout } from './views/layout';
+import { layout, type Freshness } from './views/layout';
 import { aboutPage, homePage, latestPage, notFoundPage, orgPage, patternPage, reportPage } from './views/pages';
 
 const CACHE_SECONDS = 300;
@@ -18,8 +18,8 @@ function daysAgo(n: number): string {
   return sgtDate(new Date(Date.now() - n * 86_400_000));
 }
 
-function respond(env: Env, title: string, body: Raw, status = 200, opts: { path?: string; noStore?: boolean } = {}): Response {
-  return new Response(layout({ title, siteName: env.SITE_NAME, body, path: opts.path }).value, {
+function respond(env: Env, title: string, body: Raw, status = 200, opts: { path?: string; noStore?: boolean; fresh?: Freshness } = {}): Response {
+  return new Response(layout({ title, siteName: env.SITE_NAME, body, path: opts.path, fresh: opts.fresh }).value, {
     status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
@@ -34,10 +34,11 @@ function respond(env: Env, title: string, body: Raw, status = 200, opts: { path?
 
 async function route(req: Request, env: Env, url: URL): Promise<Response> {
   const now = new Date();
+  const fresh = await freshness(env.DB);
   const w = windows(env);
   const path = url.pathname.replace(/\/+$/, '') || '/';
   const r = (title: string, page: Raw, status = 200, o: { noStore?: boolean } = {}) =>
-    respond(env, title, page, status, { path: url.pathname + url.search, ...o });
+    respond(env, title, page, status, { path: url.pathname + url.search, fresh, ...o });
 
   if (path === '/') {
     const q = (url.searchParams.get('q') ?? '').trim().slice(0, 80);

@@ -1,6 +1,6 @@
 import { html, raw, type Raw } from '../html';
 import type { Status } from '../status';
-import { STATUS_LABEL } from '../status';
+import { STATUS_LABEL, formatDate, sgtDateOf } from '../status';
 
 const CSS = `
 :root{--bg:#F6F6F3;--card:#fff;--line:#E2E2DC;--ink:#15171C;--muted:#4F5460;--body:#3E434D;--accent:#1E4FD8;--accent-ink:#163BA6;
@@ -68,7 +68,16 @@ li.ask .b{color:var(--red-deep)}
 footer.site{font-size:13px;color:var(--muted);margin-top:28px}
 `;
 
-export function layout(opts: { title: string; siteName: string; body: Raw; description?: string; path?: string }): Raw {
+export type Freshness = { updated: string | null; checked: string | null };
+
+function freshLine(f?: Freshness): Raw | '' {
+  if (!f?.updated) return '';
+  return html`<p class="note" style="margin:0">Last updated ${formatDate(sgtDateOf(f.updated))}${
+    f.checked ? html` · Sources checked ${formatDate(sgtDateOf(f.checked))}` : ''
+  }</p>`;
+}
+
+export function layout(opts: { title: string; siteName: string; body: Raw; description?: string; path?: string; fresh?: Freshness }): Raw {
   return html`<!doctype html>
 <html lang="en">
 <head>
@@ -86,6 +95,7 @@ export function layout(opts: { title: string; siteName: string; body: Raw; descr
   <a class="brand" href="/">${opts.siteName}</a>
   <a class="toplink" href="/latest">Latest alerts</a>
 </header>
+${freshLine(opts.fresh)}
 <main>${opts.body}</main>
 <footer class="site">
   ${helpBox()}

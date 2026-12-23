@@ -3,7 +3,7 @@ import { html } from '../src/html';
 import { isAllowed } from '../src/ingest/robots';
 import { parsers } from '../src/ingest/parsers';
 import { suggestChannel, suggestOrgs, suggestPattern } from '../src/ingest/suggest';
-import { daysSince, formatDate, statusFor } from '../src/status';
+import { daysSince, formatDate, sgtDateOf, statusFor } from '../src/status';
 
 describe('html', () => {
   it('escapes interpolated values', () => {
@@ -26,6 +26,10 @@ describe('status', () => {
     expect(statusFor('2026-11-12', now, 30, 90)).toBe('recent');
     expect(statusFor('2026-09-01', now, 30, 90)).toBe('none');
     expect(statusFor(null, now, 30, 90)).toBe('none');
+  });
+  it('turns stored UTC timestamps into SGT dates', () => {
+    expect(sgtDateOf('2026-12-22 17:00:00')).toBe('2026-12-23');
+    expect(sgtDateOf('2026-12-22T15:59:00.000Z')).toBe('2026-12-22');
   });
   it('formats dates', () => {
     expect(formatDate('2026-12-01')).toBe('1 Dec 2026');
