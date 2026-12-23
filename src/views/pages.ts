@@ -176,16 +176,23 @@ export function patternPage(p: {
   steps: StepRow[];
   flags: string[];
   orgs: { slug: string; name: string; last_alert: string }[];
+  lastAlert: string | null;
+  status: Status;
 }): Raw {
-  const active = p.orgs.length > 0;
+  const orgNote = p.orgs.length
+    ? ` ${p.orgs.length} organisation${p.orgs.length === 1 ? ' was' : 's were'} used for it in the last 30 days.`
+    : '';
+  const heading = { active: 'Active right now', recent: 'Seen recently', none: 'No recent alerts' }[p.status];
+  const text =
+    p.status === 'none' || !p.lastAlert
+      ? 'No advisories about this scam in the last 90 days.'
+      : `Latest advisory on ${formatDate(p.lastAlert)}.${orgNote}`;
   return html`
     <div class="kicker">Scam pattern</div>
     <h1>${p.pattern.name}</h1>
-    <div class="banner banner-${active ? 'active' : 'none'}" role="status">
-      <strong>${active ? 'Active right now' : 'No recent alerts'}</strong>
-      <span>${active
-        ? `${p.orgs.length} organisation${p.orgs.length === 1 ? ' was' : 's were'} used for this scam in the last 30 days. Latest on ${formatDate(p.orgs[0]!.last_alert)}.`
-        : 'No advisories about this scam in the last 30 days.'}</span>
+    <div class="banner banner-${p.status}" role="status">
+      <strong>${heading}</strong>
+      <span>${text}</span>
     </div>
 
     ${p.flags.length ? html`<h2>Spot it fast</h2><ul class="flags">${p.flags.map((f) => html`<li>${f}</li>`)}</ul>` : ''}
@@ -193,7 +200,7 @@ export function patternPage(p: {
     <h2>How it plays out</h2>
     ${steps(p.steps)}
 
-    ${active
+    ${p.orgs.length
       ? html`<h2>Organisations used in this scam</h2>
         <div class="stack">${p.orgs.map(
           (o) => html`<a class="card row" href="/o/${o.slug}">

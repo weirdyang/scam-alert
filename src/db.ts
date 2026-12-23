@@ -157,6 +157,15 @@ export async function orgsForPattern(db: D1Database, patternId: number, sinceDat
   return results;
 }
 
+/** Date of the newest published alert for a scam pattern, whether or not it names an organisation. */
+export async function lastAlertForPattern(db: D1Database, patternId: number): Promise<string | null> {
+  const row = await db
+    .prepare(`SELECT MAX(published_at) AS d FROM alert WHERE pattern_id = ?1 AND status = 'published'`)
+    .bind(patternId)
+    .first<{ d: string | null }>();
+  return row?.d ?? null;
+}
+
 export async function lastUpdated(db: D1Database): Promise<string | null> {
   const row = await db
     .prepare(`SELECT MAX(published_at) AS d FROM alert WHERE status = 'published'`)

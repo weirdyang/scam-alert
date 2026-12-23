@@ -1,7 +1,7 @@
 import { adminRoute, adminUser } from './admin';
 import { challenge } from './auth';
 import {
-  activeOrgs, alertsForOrg, lastUpdated, latestAlerts, orgBySlug, orgsForPattern,
+  activeOrgs, alertsForOrg, lastAlertForPattern, lastUpdated, latestAlerts, orgBySlug, orgsForPattern,
   patternBySlug, patternsWithOrgs, searchOrgs,
 } from './db';
 import { windows, type Env } from './env';
@@ -74,8 +74,12 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
   if (m) {
     const found = await patternBySlug(env.DB, m[1]!);
     if (!found) return r('Not found', notFoundPage(), 404);
-    const orgs = await orgsForPattern(env.DB, found.pattern.id, daysAgo(w.active));
-    return r(`${found.pattern.name} · ${env.SITE_NAME}`, patternPage({ ...found, orgs }));
+    const [orgs, lastAlert] = await Promise.all([
+      orgsForPattern(env.DB, found.pattern.id, daysAgo(w.active)),
+      lastAlertForPattern(env.DB, found.pattern.id),
+    ]);
+    const status = statusFor(lastAlert, now, w.active, w.recent);
+    return r(`${found.pattern.name} · ${env.SITE_NAME}`, patternPage({ ...found, orgs, lastAlert, status }));
   }
 
   if (path === '/latest') {
