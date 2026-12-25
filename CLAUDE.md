@@ -30,6 +30,7 @@ curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=41+23+*+*+*"   # run 
 - Fetch public HTML only. Never call ScamShield or other undocumented APIs. Respect robots.txt (`src/ingest/robots.ts`), keep `DELAY_MS` between requests, never bypass blocks or logins.
 - `alert.raw_text` is cleared after 30 days (`cleanup`).
 - The scraper only creates drafts. A draft goes public when Yung publishes it in `/admin` or asks Claude to post it. Claude's posts are not checked entry by entry, so the About page and footer say entries are AI-written. Never claim human checking unless it is true of every entry.
+- Before posting any alert, write it from the full advisory text (never a search snippet or page summary), then compare the finished entry with that text: every organisation impersonated including handoffs, what was taken, amounts, channel, date, and any linked scam steps. Leave out anything the advisory does not say. If the full text cannot be read, leave it as a draft.
 - Link the official advisory, not news coverage of it.
 - Never trust identity headers such as `Cf-Access-Authenticated-User-Email`; anyone can send them. `/admin` access comes only from the password check in `src/auth.ts`.
 - Wording: "being impersonated", never "has scams". The "none" state is grey "No recent alerts found", never green or "safe".
