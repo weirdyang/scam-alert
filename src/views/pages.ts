@@ -153,8 +153,8 @@ export function orgPage(p: {
 
     ${p.patterns.map(
       ({ pattern, steps: st }) => html`
-      <h2>How this scam plays out</h2>
-      <p class="lede" style="font-size:15px;margin-bottom:14px">${pattern.name}. Find the step you're at. If you've reached the red step, stop and call 1799.</p>
+      <h2>How it plays out: ${pattern.name}</h2>
+      <p class="lede" style="font-size:15px;margin-bottom:14px">Find the step you're at. If you've reached the red step, stop and call 1799.</p>
       ${steps(st)}
       <p><a href="/scam/${pattern.slug}" style="font-weight:600">Other organisations used in this scam →</a></p>`,
     )}
