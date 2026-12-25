@@ -131,3 +131,21 @@ INSERT INTO alert_org (alert_id,org_id,role) SELECT id,14,'sole' FROM alert WHER
 UPDATE pattern_step SET body='You are put through to a fake MAS, police or foreign government officer who says your money is at risk or you are linked to a crime.' WHERE pattern_id=1 AND position=2;
 UPDATE pattern_step SET body='Withdraw cash, bag your jewellery, and hand it to a "collector".' WHERE pattern_id=1 AND position=3;
 UPDATE pattern_flag SET text='You are told to withdraw cash, photograph your valuables, or meet someone' WHERE pattern_id=1 AND position=3;
+
+-- Correction, 25 Dec 2026: original alerts rechecked against their advisories.
+UPDATE alert SET reviewed_at=datetime('now'), summary='A fake YouTrip agent says a S$500 travel insurance premium is due, then sends you to a fake MAS officer. He says your cash and valuables must be verified and sends someone to collect them.' WHERE id=2;
+UPDATE alert SET reviewed_at=datetime('now'), summary='Callers posing as MAS say your identity was used to open a bank account and you are under investigation for money laundering. They show a forged court order and send someone to collect your cash and jewellery.' WHERE id=3;
+UPDATE alert SET reviewed_at=datetime('now'), summary='Fake SIMBA or UnionPay staff lead you to a fake MAS officer, who tells you to hand jewellery or withdrawn cash to an agent. Two victims, both 72, met collectors.' WHERE id=6;
+UPDATE alert SET reviewed_at=datetime('now'), summary='Fake Harvey Norman or SIMBA staff call about an order you never made, then pass you to a fake MAS officer. You are told to photograph your jewellery and cash, bag them and hand them to an agent.' WHERE id=7;
+UPDATE alert SET reviewed_at=datetime('now'), summary='iMessages that look like they come from SingHealth Polyclinics say you have an outstanding bill and include a link to pay.' WHERE id=8;
+UPDATE alert SET reviewed_at=datetime('now'), summary='Failed-delivery iMessages link to a fake courier site that asks for a small re-delivery fee, then your banking details and OTP.' WHERE id=9;
+UPDATE alert SET reviewed_at=datetime('now'), summary='An email posing as OneMotoring says your road licence has expired and links to a fake renewal page that steals your card details.' WHERE id=10;
+UPDATE alert SET reviewed_at=datetime('now'), summary='A caller posing as telco staff says you made fraudulent iPhone purchases, then transfers you to fake police officers who pressure you to transfer money.' WHERE id=12;
+DELETE FROM alert_org WHERE alert_id IN (6,7,12);
+INSERT INTO alert_org (alert_id,org_id,role) VALUES (6,5,'first_contact'),(6,6,'first_contact'),(6,2,'handoff'),(7,7,'first_contact'),(7,5,'first_contact'),(7,2,'handoff'),(12,13,'handoff');
+INSERT INTO org_alias (org_id,alias,lang) VALUES (9,'road licence','en');
+UPDATE pattern_step SET body='An iMessage about an outstanding polyclinic bill, or an email saying your road licence has expired.' WHERE pattern_id=2 AND position=1;
+UPDATE pattern_step SET body='It may ask for a small re-delivery fee, then your card or banking details and OTP.' WHERE pattern_id=3 AND position=3;
+UPDATE pattern_step SET body='It is built to steal your login details. Do not enter anything. Call the number on the back of your card instead.' WHERE pattern_id=4 AND position=3;
+UPDATE pattern_step SET title='An investment chat group', body='Scammers set up the group and share investment tips in it.' WHERE pattern_id=6 AND position=1;
+UPDATE pattern_flag SET text='Investment offers from people or firms not regulated by MAS' WHERE pattern_id=6 AND position=1;
