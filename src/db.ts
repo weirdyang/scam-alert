@@ -118,6 +118,7 @@ export async function latestAlerts(db: D1Database, channels: string[], limit = 5
   return results;
 }
 
+/** All scam patterns, most recent alert first. */
 export async function patternsWithOrgs(db: D1Database, sinceDate: string) {
   const { results } = await db
     .prepare(
@@ -127,7 +128,9 @@ export async function patternsWithOrgs(db: D1Database, sinceDate: string) {
            WHERE a.pattern_id = p.id AND a.status = 'published' AND a.published_at >= ?1) AS org_names,
          (SELECT group_concat(DISTINCT a.channel) FROM alert a
            WHERE a.pattern_id = p.id AND a.status = 'published' AND a.published_at >= ?1) AS channels
-       FROM scam_pattern p ORDER BY p.sort`,
+       FROM scam_pattern p
+       ORDER BY (SELECT MAX(a.published_at) FROM alert a
+                  WHERE a.pattern_id = p.id AND a.status = 'published') DESC NULLS LAST, p.sort`,
     )
     .bind(sinceDate)
     .all<PatternRow & { org_names: string | null; channels: string | null }>();
@@ -178,11 +181,4 @@ export async function freshness(db: D1Database): Promise<{ updated: string | nul
     )
     .first<{ updated: string | null; checked: string | null }>();
   return { updated: row?.updated ?? null, checked: row?.checked ?? null };
-}
-
-export async function lastUpdated(db: D1Database): Promise<string | null> {
-  const row = await db
-    .prepare(`SELECT MAX(published_at) AS d FROM alert WHERE status = 'published'`)
-    .first<{ d: string | null }>();
-  return row?.d ?? null;
 }

@@ -99,7 +99,7 @@ ${freshLine(opts.fresh)}
 <main>${opts.body}</main>
 <footer class="site">
   ${helpBox()}
-  <p>${opts.siteName} is an independent site. It is not run by or affiliated with the Singapore Government, SPF, ScamShield or any organisation listed. Summaries are our own, with links to the original advisories. <a href="/report${opts.path && opts.path !== '/report' ? `?page=${encodeURIComponent(opts.path)}` : ''}">Report an error on this page</a> · <a href="/about">About</a></p>
+  <p>${opts.siteName} is an independent site. It is not run by or affiliated with the Singapore Government, SPF, ScamShield or any organisation listed. Summaries are written with AI and link to the original advisories. <a href="/report${opts.path && opts.path !== '/report' ? `?page=${encodeURIComponent(opts.path)}` : ''}">Report an error on this page</a> · <a href="/about">About</a></p>
 </footer>
 </div>
 </body>

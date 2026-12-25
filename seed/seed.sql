@@ -121,3 +121,13 @@ INSERT INTO alert_org (alert_id, org_id, role) VALUES
  (10,9,'sole'),
  (11,10,'sole'),(11,11,'sole'),
  (13,13,'sole');
+
+-- Correction, 25 Dec 2026: CPF alert re-sourced from the official advisory and split by variant.
+INSERT INTO source (id, slug, name, list_url, parser, enabled) VALUES (3,'cpf-news','CPF Board news releases','https://www.cpf.gov.sg/member/infohub/news/news-releases','none',0);
+UPDATE alert SET source_id=3, pattern_id=NULL, source_url='https://www.cpf.gov.sg/member/infohub/news/news-releases/joint-advisory-by-cpf-board-and-the-singapore-police-force-on-emerging-scam-variants-involving-cpf-withdrawals', summary='Callers posing as CPF Board officers say a CPF withdrawal was made and ask you to verify it. They may quote fake case or staff numbers, or offer to pass you to the police. At least 10 cases in December.', raw_hash='d5a156cfc2c1c82621eb131c488022e7678da1914252c66b204f601e18380380', reviewed_at=datetime('now') WHERE id=1;
+DELETE FROM alert_org WHERE alert_id=1 AND org_id=14;
+INSERT INTO alert (id, source_id, pattern_id, source_url, published_at, channel, summary, status, raw_hash, reviewed_at) VALUES (24, 3, 1, 'https://www.cpf.gov.sg/member/infohub/news/news-releases/joint-advisory-by-cpf-board-and-the-singapore-police-force-on-emerging-scam-variants-involving-cpf-withdrawals', '2026-12-11', NULL, 'Fake Chinese officials told a victim he was implicated in a money-laundering case. He handed over cash in person, gave up his PR status and withdrew his CPF savings, losing about S$410,000.', 'published', '35a0add409431a0bbfa701e3e2e7efb007313e97f6ff88daf090946ed8a693b8', datetime('now'));
+INSERT INTO alert_org (alert_id,org_id,role) SELECT id,14,'sole' FROM alert WHERE raw_hash='35a0add409431a0bbfa701e3e2e7efb007313e97f6ff88daf090946ed8a693b8';
+UPDATE pattern_step SET body='You are put through to a fake MAS, police or foreign government officer who says your money is at risk or you are linked to a crime.' WHERE pattern_id=1 AND position=2;
+UPDATE pattern_step SET body='Withdraw cash, bag your jewellery, and hand it to a "collector".' WHERE pattern_id=1 AND position=3;
+UPDATE pattern_flag SET text='You are told to withdraw cash, photograph your valuables, or meet someone' WHERE pattern_id=1 AND position=3;

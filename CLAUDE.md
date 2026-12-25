@@ -29,7 +29,8 @@ curl "http://localhost:8787/cdn-cgi/handler/scheduled?cron=41+23+*+*+*"   # run 
 - Publish only facts we extracted plus summaries written fresh. Never render source text, titles, logos or images publicly. `alert.source_title` and `alert.raw_text` are reviewer-only.
 - Fetch public HTML only. Never call ScamShield or other undocumented APIs. Respect robots.txt (`src/ingest/robots.ts`), keep `DELAY_MS` between requests, never bypass blocks or logins.
 - `alert.raw_text` is cleared after 30 days (`cleanup`).
-- Nothing goes public without a person publishing it in `/admin`.
+- The scraper only creates drafts. A draft goes public when Yung publishes it in `/admin` or asks Claude to post it. Claude's posts are not checked entry by entry, so the About page and footer say entries are AI-written. Never claim human checking unless it is true of every entry.
+- Link the official advisory, not news coverage of it.
 - Never trust identity headers such as `Cf-Access-Authenticated-User-Email`; anyone can send them. `/admin` access comes only from the password check in `src/auth.ts`.
 - Wording: "being impersonated", never "has scams". The "none" state is grey "No recent alerts found", never green or "safe".
 - No government crest, .gov look-alike styling or official-sounding name. Keep the independence notice in the footer.

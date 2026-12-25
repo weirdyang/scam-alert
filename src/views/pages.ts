@@ -12,7 +12,7 @@ function channelLabel(c: string | null): string {
 
 function orgMeta(o: OrgWithStatus): string {
   if (o.status === 'none') return 'Nothing in the last 90 days. Still check with 1799 if unsure.';
-  return `Last alert ${formatDate(o.last_alert!, false)} · ${channelLabel(o.last_channel)}`;
+  return `Last alert ${formatDate(o.last_alert!, false)}${o.last_channel ? ` · ${channelLabel(o.last_channel)}` : ''}`;
 }
 
 function searchForm(q: string): Raw {
@@ -27,7 +27,6 @@ export function homePage(p: {
   results: OrgWithStatus[] | null;
   active: OrgRow[];
   patterns: (PatternRow & { org_names: string | null; channels: string | null })[];
-  updated: string | null;
 }): Raw {
   const results = p.results
     ? html`<section class="stack" style="margin-top:20px" aria-live="polite">
@@ -52,7 +51,7 @@ export function homePage(p: {
     : html`
       <h2>Being impersonated now</h2>
       <div class="chips">${p.active.map((o) => html`<a class="chip" href="/o/${o.slug}">${o.short_name}</a>`)}</div>
-      <p class="note">Advisories from the last 30 days${p.updated ? html` · latest ${formatDate(p.updated)}` : ''}</p>
+      <p class="note">Advisories from the last 30 days${p.active[0]?.last_alert ? html` · latest ${formatDate(p.active[0].last_alert)}` : ''}</p>
 
       <h2>What are they asking you to do?</h2>
       <p class="lede" style="font-size:15px;margin-bottom:10px">Pick the one that matches. We'll show how the scam plays out.</p>
@@ -214,7 +213,7 @@ export function patternPage(p: {
 export function latestPage(p: { alerts: AlertRow[]; filter: string }): Raw {
   return html`
     <h1>Latest alerts</h1>
-    <p class="lede">From SPF and ScamShield advisories, newest first.</p>
+    <p class="lede">From official advisories, mostly SPF and ScamShield, newest first. Each alert links to its source.</p>
     <nav class="filters" aria-label="Filter by how scammers contact you">
       ${CHANNEL_FILTERS.map(
         (f) => html`<a href="/latest${f.id === 'all' ? '' : `?channel=${f.id}`}" ${f.id === p.filter ? html`aria-current="page"` : ''}>${f.label}</a>`,
@@ -228,7 +227,7 @@ export function aboutPage(siteName: string): Raw {
   return html`
     <h1>About ${siteName}</h1>
     <p>${siteName} collects public scam advisories from the Singapore Police Force, ScamShield and the organisations themselves, and shows which organisations scammers are currently pretending to be.</p>
-    <p>Every entry is checked by a person before it appears, and links to the original advisory. Summaries are written in our own words.</p>
+    <p>Entries are written and published using AI, working from the advisory each one links to. A person does not check every entry before it appears, so mistakes are possible. Please read the original advisory before relying on an entry.</p>
     <p>We are independent and not affiliated with any government agency or organisation listed. We never ask for your personal details, passwords or payments.</p>
     <h2>Report an error</h2>
     <p>If something here is wrong, <a href="/report">tell us with the report form</a>. Reports are checked and errors fixed as soon as possible.</p>`;

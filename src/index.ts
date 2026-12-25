@@ -1,7 +1,7 @@
 import { adminRoute, adminUser } from './admin';
 import { challenge } from './auth';
 import {
-  activeOrgs, alertsForOrg, freshness, lastAlertForPattern, lastUpdated, latestAlerts, orgBySlug, orgsForPattern,
+  activeOrgs, alertsForOrg, freshness, lastAlertForPattern, latestAlerts, orgBySlug, orgsForPattern,
   patternBySlug, patternsWithOrgs, searchOrgs,
 } from './db';
 import { windows, type Env } from './env';
@@ -42,18 +42,16 @@ async function route(req: Request, env: Env, url: URL): Promise<Response> {
 
   if (path === '/') {
     const q = (url.searchParams.get('q') ?? '').trim().slice(0, 80);
-    const [results, active, patterns, updated] = await Promise.all([
+    const [results, active, patterns] = await Promise.all([
       q ? searchOrgs(env.DB, q) : Promise.resolve(null),
       activeOrgs(env.DB, daysAgo(w.active)),
       patternsWithOrgs(env.DB, daysAgo(w.active)),
-      lastUpdated(env.DB),
     ]);
     return r(q ? `${q} · ${env.SITE_NAME}` : `${env.SITE_NAME}: who are scammers pretending to be?`, homePage({
       q,
       results: results?.map((o) => ({ ...o, status: statusFor(o.last_alert, now, w.active, w.recent) })) ?? null,
       active,
       patterns,
-      updated,
     }));
   }
 
